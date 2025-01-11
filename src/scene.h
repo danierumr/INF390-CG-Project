@@ -64,8 +64,8 @@ scene::~scene(){
 }
 
 scene::scene(){
-   const char* pVSFileName = "src/shader.vs";
-   const char* pFSFileName = "src/shader.fs";
+   const char* pVSFileName = "../src/shader.vs";
+   const char* pFSFileName = "../src/shader.fs";
    ShaderProgram = CompileShaders(pVSFileName,pFSFileName);
    Projection_matrix = glm::mat4(1.0);
    View = glm::mat4(1.0);

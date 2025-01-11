@@ -1,40 +1,35 @@
-cmake_minimum_required(VERSION 3.0.0)
-project(my_opengl_project VERSION 0.1.0)
+cmake_minimum_required(VERSION 3.20)
 
-cmake_policy(SET CMP0072 NEW)
-set(OpenGL_GL_PREFERENCE GLVND)
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /STACK:100000000")
+project(cg_tp)
 
+# Search libs
+find_package(PkgConfig REQUIRED)
 
-find_package(OpenGL REQUIRED)
-find_package(glfw3 REQUIRED)
+set(glfw3_DIR "C:/dev/vcpkg/packages/glfw3_x64-windows/share/glfw3/")
+find_package(glfw3 CONFIG REQUIRED)
 
-add_executable(my_opengl_project src/main.cpp)
+set(glad_DIR "C:/dev/vcpkg/packages/glad_x64-windows/share/glad/")
+find_package(glad CONFIG REQUIRED)
 
-add_subdirectory(glad)
-target_link_libraries(${PROJECT_NAME} glad)
+find_package(glm CONFIG REQUIRED)
 
-configure_file(src/shader.vs src/shader.vs  COPYONLY)
-configure_file(src/shader.fs src/shader.fs  COPYONLY)
+add_executable(${CMAKE_PROJECT_NAME} src/main.cpp glad/glad.c)
 
-
-configure_file(models/aviao2.obj models/aviao2.obj  COPYONLY)
-configure_file(models/cubo.obj models/cubo.obj  COPYONLY)
-configure_file(models/esfera.obj models/esfera.obj COPYONLY)
-configure_file(models/esfera_sm.obj models/esfera_sm.obj COPYONLY)
-configure_file(models/lena.bmp models/lena.bmp COPYONLY)
-configure_file(models/ceu.bmp models/ceu.bmp COPYONLY)
-configure_file(models/texture.bmp models/texture.bmp COPYONLY) 
-
-
-
-option(BUILD_SHARED_LIBS "Build shared library" ON)
-add_subdirectory(glm)
-target_link_libraries(${PROJECT_NAME} glm)
-
-target_link_libraries(my_opengl_project 
-    glfw
-    OpenGL::GL
+target_include_directories(${CMAKE_PROJECT_NAME}
+    PRIVATE ${glad_INCLUDE_DIRS}
 )
 
+target_link_libraries(${CMAKE_PROJECT_NAME}
+    PUBLIC
+    glfw
+    glad::glad
+    PRIVATE
+    glm::glm
+)
 
+# Copiar a DLL do GLFW para o diretório de build
+add_custom_command(TARGET ${CMAKE_PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<TARGET_FILE_DIR:glfw>/glfw3.dll"  # Caminho onde a DLL está instalada
+        $<TARGET_FILE_DIR:${CMAKE_PROJECT_NAME}> # Caminho de saída do executável
+)

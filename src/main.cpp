@@ -13,7 +13,8 @@
 #include "object.h"
 #include "loadobject.h"
 
-#include "glm/gtx/rotate_vector.hpp"
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/rotate_vector.hpp>
 
 using namespace std;
 
@@ -165,12 +166,12 @@ int main(void)
     glEnable(GL_DEPTH_TEST);
     scene my_scene;
     vector<object*> braco;
-    braco.push_back(read_obj_file("models/aviao2.obj"));
-    braco.push_back(read_obj_file("models/cubo.obj"));
+    braco.push_back(read_obj_file("../models/aviao2.obj"));
+    braco.push_back(read_obj_file("../models/cubo.obj"));
     my_scene.push_back_object(braco[0]);
     my_scene.push_back_object(braco[1]);
-    braco[0]->load_texture2D_simple_bmp("models/ceu.bmp", 122, 256, 256);
-    braco[1]->load_texture2D_simple_bmp("models/texture.bmp", 138, 1000, 500);
+    braco[0]->load_texture2D_simple_bmp("../models/ceu.bmp", 122, 256, 256);
+    braco[1]->load_texture2D_simple_bmp("../models/texture.bmp", 138, 1000, 500);
 
     glm::mat4 left_mod = glm::translate(glm::mat4(1.0), glm::vec3(0, 0, 4));
     glm::mat4 left_scale = glm::scale(glm::mat4(1.0), glm::vec3(5, 5, 1));
@@ -226,9 +227,16 @@ int main(void)
         glm::mat4 matrix_now = glm::translate(glm::mat4(1.0), glm::vec3(pos_x, pos_y, pos_z));
         matrix_now = glm::rotate(glm::rotate(glm::rotate(matrix_now,glm::radians((float)worldx),glm::vec3(1.0,0.0,0.0)),glm::radians((float)worldy),glm::vec3(0.0,1.0,0.0)),glm::radians((float)worldz),glm::vec3(0.0,0.0,1.0));
         matrix_now = glm::rotate(glm::rotate(glm::rotate(matrix_now, glm::radians((float)modelx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)modely), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)modelz), glm::vec3(0.0, 0.0, 1.0));
+        
+        
         glm::vec3 cam_vec = glm::vec3(camerax, cameray, cameraz);
+
         cam_vec = glm::rotate(glm::rotate(glm::rotate(cam_vec, glm::radians((float)worldx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)worldy), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)worldz), glm::vec3(0.0, 0.0, 1.0));
         
+        // glm::mat4 rot_cam = glm::rotate(glm::rotate(glm::rotate(glm::mat4(1.0), glm::radians((float)worldx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)worldy), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)worldz), glm::vec3(0.0, 0.0, 1.0));
+        
+        // cam_vec = glm::vec3(rot_cam * glm::vec4(cam_vec, 1.0));
+
         //matrix_now = glm::translate(matrix_now, glm::vec3(pos_x, pos_y, pos_z));
 
         glm::mat4 back_matrix = glm::translate(glm::mat4(1.0), glm::vec3(pos_x, pos_y, pos_z));

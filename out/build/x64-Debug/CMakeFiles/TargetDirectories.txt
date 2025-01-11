@@ -1,9 +1,0 @@
-C:/Users/Campo/Documents/inf390/PLANE PROTOTYPE/SCENE-TEX-0/out/build/x64-Debug/CMakeFiles/my_opengl_project.dir
-C:/Users/Campo/Documents/inf390/PLANE PROTOTYPE/SCENE-TEX-0/out/build/x64-Debug/CMakeFiles/edit_cache.dir
-C:/Users/Campo/Documents/inf390/PLANE PROTOTYPE/SCENE-TEX-0/out/build/x64-Debug/CMakeFiles/rebuild_cache.dir
-C:/Users/Campo/Documents/inf390/PLANE PROTOTYPE/SCENE-TEX-0/out/build/x64-Debug/glad/CMakeFiles/glad.dir
-C:/Users/Campo/Documents/inf390/PLANE PROTOTYPE/SCENE-TEX-0/out/build/x64-Debug/glad/CMakeFiles/edit_cache.dir
-C:/Users/Campo/Documents/inf390/PLANE PROTOTYPE/SCENE-TEX-0/out/build/x64-Debug/glad/CMakeFiles/rebuild_cache.dir
-C:/Users/Campo/Documents/inf390/PLANE PROTOTYPE/SCENE-TEX-0/out/build/x64-Debug/glm/CMakeFiles/glm_shared.dir
-C:/Users/Campo/Documents/inf390/PLANE PROTOTYPE/SCENE-TEX-0/out/build/x64-Debug/glm/CMakeFiles/edit_cache.dir
-C:/Users/Campo/Documents/inf390/PLANE PROTOTYPE/SCENE-TEX-0/out/build/x64-Debug/glm/CMakeFiles/rebuild_cache.dir
