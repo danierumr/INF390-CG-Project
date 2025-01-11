@@ -23,6 +23,7 @@ class Texture
         Texture(GLenum TextureTarget, const std::string& FileName);
         bool Load_simple_bmp(int header_size,int Width,int Height,int BGR);
         void Bind(GLenum TextureUnit);
+        void Bind_skybox(GLenum TextureUnit);
     private:
         
         std::string m_fileName;
@@ -54,7 +55,7 @@ bool Texture::Load_simple_bmp(int header_size,int Width,int Height,int BGR){
    std::fill(tex2.begin(), tex2.end(), inside2);*/
 
     std::cout << "Width: " << Width << std::endl;
-
+   
 
     if (Width ==256 && Height == 256)
     {
@@ -195,6 +196,7 @@ void Texture::LoadInternal(void* image_data)
     glGenTextures(1, &m_textureObj);
     glBindTexture(m_textureTarget, m_textureObj);
 
+
     if (m_textureTarget == GL_TEXTURE_2D) {
         std::cout << m_imageBPP << std::endl;
         switch (m_imageBPP) {
@@ -215,23 +217,84 @@ void Texture::LoadInternal(void* image_data)
             break;
 
         }
-    } else {
+
+        glTexParameteri(m_textureTarget, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        glTexParameteri(m_textureTarget, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameterf(m_textureTarget, GL_TEXTURE_BASE_LEVEL, 0);
+        glTexParameteri(m_textureTarget, GL_TEXTURE_WRAP_S, GL_REPEAT);
+        glTexParameteri(m_textureTarget, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        glGenerateMipmap(m_textureTarget);
+
+        glBindTexture(m_textureTarget, 0);
+
+        std::cout << "Load internal done" << std::endl;
+
+    }
+
+    else if (m_textureTarget == GL_TEXTURE_CUBE_MAP)
+    {
+
+        std::cout << "Cube" << std::endl;
+         //glBindTexture(m_textureTarget, GL_TEXTURE_CUBE_MAP);
+        switch (m_imageBPP) {
+        case 1:
+            for (int i = 0; i < 6; i++)
+            {
+                glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RED, m_imageWidth, m_imageHeight, 0, GL_RED, GL_UNSIGNED_BYTE, image_data);
+            }
+            
+            break;
+
+        case 2:
+            for (int i = 0; i < 6; i++) 
+            {
+                glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RG, m_imageWidth, m_imageHeight, 0, GL_RG, GL_UNSIGNED_BYTE, image_data);
+            }
+            
+            break;
+
+        case 3:
+            for (int i = 0; i < 6; i++)
+            {
+                glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, m_imageWidth, m_imageHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, image_data);
+            }
+            
+            break;
+
+        case 4:
+            for (int i = 0; i < 6; i++)
+            {
+                glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGBA, m_imageWidth, m_imageHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, image_data);
+            }
+            
+            break;
+
+        }
+
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+       
+        glGenerateMipmap(m_textureTarget);
+
+
+        glBindTexture(m_textureTarget, 0);
+
+       
+
+        std::cout << "Load internal done" << std::endl;
+    }
+    else {
         printf("Support for texture target %x is not implemented\n", m_textureTarget);
         exit(1);
     }
 
-    glTexParameteri(m_textureTarget, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(m_textureTarget, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameterf(m_textureTarget, GL_TEXTURE_BASE_LEVEL, 0);
-    glTexParameteri(m_textureTarget, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(m_textureTarget, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexParameteri(m_textureTarget, GL_TEXTURE_WRAP_R, GL_REPEAT);
+    
+    
 
-    glGenerateMipmap(m_textureTarget);
-
-    glBindTexture(m_textureTarget, 0);
-
-    std::cout << "Load internal done" << std::endl;
+   
 }
 
 
@@ -241,6 +304,14 @@ void Texture::Bind(GLenum TextureUnit)
     //std::cout << "Bind" << std::endl;
     glActiveTexture(TextureUnit);
     glGenerateMipmap(GL_TEXTURE_2D);
+    glBindTexture(m_textureTarget, m_textureObj);
+}
+
+void Texture::Bind_skybox(GLenum TextureUnit)
+{
+    //std::cout << "Bind" << std::endl;
+    glActiveTexture(TextureUnit);
+    //glGenerateMipmap(GL_TEXTURE_CUBE_MAP);
     glBindTexture(m_textureTarget, m_textureObj);
 }
 
