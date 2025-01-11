@@ -14,11 +14,7 @@
 #include "loadobject.h"
 
 #define GLM_ENABLE_EXPERIMENTAL
-#include "glm/gtx/rotate_vector.hpp"
-#include <glm/ext.hpp>
-
 #include <glm/gtx/rotate_vector.hpp>
-
 
 using namespace std;
 
@@ -31,6 +27,8 @@ float camerax=0.0,cameray=2.0,cameraz=-5.0;
 float pos_x = 0.0, pos_y = 0.0, pos_z = 0.0;
 bool do_move = false;
 bool re = false;
+
+float turb_rotate = 0.f;
 
  
 static void error_callback(int error, const char* description)
@@ -47,6 +45,7 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
     if ( key == GLFW_KEY_O && action == GLFW_PRESS ) 
        ortho_per = false;
     if(action == GLFW_REPEAT|| action == GLFW_PRESS){
+        turb_rotate = 0.f;
         switch (key)
         {
         case GLFW_KEY_Q:
@@ -106,6 +105,7 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
             //pos_z = pos_z + 0.1;
             do_move = true;
             //camerax = camerax + 0.1;
+            turb_rotate = 45.f;
 
             break;
 
@@ -114,6 +114,7 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
             do_move = true;
             re = true;
             //camerax = camerax + 0.1;
+            turb_rotate = -45.f;
 
             break;
 
@@ -168,37 +169,72 @@ int main(void)
     }
   
     glEnable(GL_DEPTH_TEST);
-    
     scene my_scene;
-    vector<object*> braco;
 
-    braco.push_back(read_obj_file("models/aviao2.obj"));
-    braco.push_back(read_obj_file("models/cubot.obj"));
-    my_scene.push_back_object(braco[0]);
-    
-    //my_scene.push_back_object(braco[1]);
-    braco[1]->set_skybox(true);
-    my_scene.skybox_obj = braco[1];
-    braco[0]->load_texture2D_simple_bmp("models/grama.bmp", 122, 256, 256);
-    braco[1]->load_texture2D_simple_bmp("models/ceu.bmp", 122, 256, 256);
+    // map
+    object* sky = read_obj_file("../models/cubo.obj");
+    sky->load_texture2D_simple_bmp("../models/ceu.bmp", 138, 256, 256);
+    my_scene.push_back_object(sky);
 
-    braco.push_back(read_obj_file("../models/aviao2.obj"));
-    braco.push_back(read_obj_file("../models/cubo.obj"));
-    my_scene.push_back_object(braco[0]);
-    my_scene.push_back_object(braco[1]);
-    braco[0]->load_texture2D_simple_bmp("../models/ceu.bmp", 122, 256, 256);
-    braco[1]->load_texture2D_simple_bmp("../models/texture.bmp", 138, 1000, 500);
+    sky->set_skybox(true);
+    my_scene.skybox_obj = sky;
+
+
+    vector<object*> plane;
+    vector<glm::vec3> rel_pos;
+
+    // Loading plane parts and textures
+    // Body
+    plane.push_back(read_obj_file("../models/plane/plane_body.obj"));
+    plane[0]->load_texture2D_simple_bmp("../models/plane/plane_body.bmp", 138, 256, 256);
+    rel_pos.push_back(glm::vec3(0.f, 0.f, 0.f));
+    // Back flap
+    plane.push_back(read_obj_file("../models/plane/plane_back_flap.obj"));
+    plane[1]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
+    rel_pos.push_back(glm::vec3(0.f, 3.8f, 5.13f));
+    // Left flap
+    plane.push_back(read_obj_file("../models/plane/plane_left_flap.obj"));
+    plane[2]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
+    rel_pos.push_back(glm::vec3(4.f, 0.73f, 0.76f));
+    // Right flap
+    plane.push_back(read_obj_file("../models/plane/plane_right_flap.obj"));
+    plane[3]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
+    rel_pos.push_back(glm::vec3(-4.f, 0.73f, 0.76f));
+    // Left turb
+    plane.push_back(read_obj_file("../models/plane/plane_left_turb.obj"));
+    plane[4]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
+    rel_pos.push_back(glm::vec3(7.11f, 1.13f, 0.08f));
+    // Right turb
+    plane.push_back(read_obj_file("../models/plane/plane_right_turb.obj"));
+    plane[5]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
+    rel_pos.push_back(glm::vec3(-7.11f, 1.13f, 0.08f));
+    // Left hex
+    plane.push_back(read_obj_file("../models/plane/plane_left_hex.obj"));
+    plane[6]->load_texture2D_simple_bmp("../models/grama.bmp", 138, 256, 256);
+    rel_pos.push_back(glm::vec3(0.f, 0.84f, 0.f));
+    // Right hex
+    plane.push_back(read_obj_file("../models/plane/plane_right_hex.obj"));
+    plane[7]->load_texture2D_simple_bmp("../models/grama.bmp", 138, 256, 256);
+    rel_pos.push_back(glm::vec3(0.f, 0.84f, 0.f));
+
+    my_scene.push_back_objects(plane);
 
     glm::mat4 left_mod = glm::translate(glm::mat4(1.0), glm::vec3(0, 0, 0));
     glm::mat4 left_scale = glm::scale(glm::mat4(1.0), glm::vec3(20, 20, 20));
+    sky->push_right_matrix(left_scale);
 
     glm::mat4 plane_scale = glm::scale(glm::mat4(1.0), glm::vec3(0.15, 0.15, 0.15));
-    braco[1]->push_right_matrix(left_scale);
     
     glClearColor(1.0f, 1.0f, 1.0f, 0.0f);
     glViewport(0, 0,width , height);
-    
+
+
     bool shift_box = false;
+
+
+    float rotation_hex = 0.0;
+
+
     while (!glfwWindowShouldClose(window))
     {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
@@ -213,9 +249,8 @@ int main(void)
         if (do_move)
         {
             do_move = false;
-            move_vec = glm::vec3(braco[0]->get_Model_matrix()[2]);
+            move_vec = glm::vec3(plane[0]->get_Model_matrix()[2]);
             //move_vec[1] = 0;
-            //shift_box = true;
             
         }
 
@@ -235,6 +270,8 @@ int main(void)
         pos_x += global_direction[0];
         pos_y += global_direction[1];
         pos_z += global_direction[2];
+        
+        
         glm::mat4 matrix_now = glm::translate(glm::mat4(1.0), glm::vec3(pos_x, pos_y, pos_z));
         matrix_now = glm::rotate(glm::rotate(glm::rotate(matrix_now,glm::radians((float)worldx),glm::vec3(1.0,0.0,0.0)),glm::radians((float)worldy),glm::vec3(0.0,1.0,0.0)),glm::radians((float)worldz),glm::vec3(0.0,0.0,1.0));
         matrix_now = glm::rotate(glm::rotate(glm::rotate(matrix_now, glm::radians((float)modelx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)modely), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)modelz), glm::vec3(0.0, 0.0, 1.0));
@@ -243,26 +280,57 @@ int main(void)
         glm::vec3 cam_vec = glm::vec3(camerax, cameray, cameraz);
 
         cam_vec = glm::rotate(glm::rotate(glm::rotate(cam_vec, glm::radians((float)worldx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)worldy), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)worldz), glm::vec3(0.0, 0.0, 1.0));
+        
+        // glm::mat4 rot_cam = glm::rotate(glm::rotate(glm::rotate(glm::mat4(1.0), glm::radians((float)worldx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)worldy), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)worldz), glm::vec3(0.0, 0.0, 1.0));
+        
+        // cam_vec = glm::vec3(rot_cam * glm::vec4(cam_vec, 1.0));
+
+        //matrix_now = glm::translate(matrix_now, glm::vec3(pos_x, pos_y, pos_z));
 
         glm::mat4 back_matrix = glm::translate(glm::mat4(1.0), glm::vec3(pos_x, pos_y, pos_z));
 
         my_scene.LookAt(cam_vec[0] + pos_x, cam_vec[1] + pos_y, cam_vec[2] + pos_z, pos_x, pos_y, pos_z, 0.0, 1.0, 0.0);
 
-       
-        
-
-        
-        //glm::mat4 box_disloc = glm::translate(braco[1]->get_Model_matrix(), glm::vec3(pos_x, pos_y, pos_z));
-        //braco[1]->push_left_matrix(box_disloc);
-
-       
-
-        braco[0]->Model(matrix_now);
-        braco[0]->push_right_matrix(plane_scale);
 
 
-        
-        
+        // Transformations
+        for(int i=0;i<4;i++) {
+            plane[i]->Model(matrix_now * plane_scale);
+        }
+
+        /* Turb */
+        // Left
+        glm::mat4 lturb_to_origin = glm::translate(glm::mat4(1.f), -rel_pos[4]);
+        glm::mat4 lturb_rotation = glm::rotate(glm::mat4(1.f), glm::radians(turb_rotate), glm::vec3(1.f, 0.f, 0.f));
+        glm::mat4 lturb_to_pos = glm::translate(glm::mat4(1.f), rel_pos[4]);
+        plane[4]->Model(matrix_now * plane_scale * lturb_to_pos * lturb_rotation * lturb_to_origin);
+
+        // Right
+        glm::mat4 rturb_to_origin = glm::translate(glm::mat4(1.f), -rel_pos[5]);
+        glm::mat4 rturb_rotation = glm::rotate(glm::mat4(1.f), glm::radians(turb_rotate), glm::vec3(1.f, 0.f, 0.f));
+        glm::mat4 rturb_to_pos = glm::translate(glm::mat4(1.f), rel_pos[5]);
+        plane[5]->Model(matrix_now * plane_scale * rturb_to_pos * rturb_rotation * rturb_to_origin);
+
+        /* Helix */
+        // Left hex
+        glm::mat4 lhex_to_origin = glm::translate(glm::mat4(1.f), -(rel_pos[4] + rel_pos[6]));
+        glm::mat4 lhex_rotation = glm::rotate(glm::mat4(1.f), glm::radians(rotation_hex), glm::vec3(0.f, 1.f, 0.f));
+        glm::mat4 lhex_to_rel_pos = glm::translate(glm::mat4(1.f), rel_pos[6]);
+        plane[6]->Model( matrix_now * plane_scale * lturb_to_pos * lturb_rotation * lhex_to_rel_pos * lhex_rotation * lhex_to_origin );
+        // Right hex
+        glm::mat4 rhex_to_origin = glm::translate(glm::mat4(1.f), -(rel_pos[5] + rel_pos[7]));
+        glm::mat4 rhex_rotation = glm::rotate(glm::mat4(1.f), glm::radians(-rotation_hex), glm::vec3(0.f, 1.f, 0.f));
+        glm::mat4 rhex_to_rel_pos = glm::translate(glm::mat4(1.f), rel_pos[7]);
+        plane[7]->Model( matrix_now * plane_scale * rturb_to_pos * rturb_rotation * rhex_to_rel_pos * rhex_rotation * rhex_to_origin );
+
+        if (rotation_hex < 360.f)
+            rotation_hex += 0.15f;
+        else
+            rotation_hex = 0;
+
+
+
+
         glDepthMask(GL_FALSE);
         /*GLint OldCullFaceMode;
         glGetIntegerv(GL_CULL_FACE_MODE, &OldCullFaceMode);
@@ -273,11 +341,12 @@ int main(void)
         glCullFace(GL_FRONT);
         glDepthFunc(GL_LEQUAL);*/
         my_scene.render_sky_box();
-
        
         glDepthMask(GL_TRUE);
-        
-       
+
+
+
+
         my_scene.render();              
         glfwSwapBuffers(window);
         glfwPollEvents();
