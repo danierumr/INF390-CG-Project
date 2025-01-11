@@ -1,2 +1,4 @@
 # Inf222_trabalho
-Trabalho da disciplina nf222
+Trabalho da disciplina inf222
+
+Use as setas do teclado para mover o avião
