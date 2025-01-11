@@ -70,7 +70,7 @@ scene::scene(){
    const char* pVSFileName = "../src/shader.vs";
    const char* pFSFileName = "../src/shader.fs";
    ShaderProgram = CompileShaders(pVSFileName,pFSFileName);
-   SkyboxShader= CompileShaders("src/skyboxshader.vs", "src/skyboxshader.fsx");
+   SkyboxShader= CompileShaders("../shaders/skyboxshader.vs", "../shaders/skyboxshader.fsx");
    Projection_matrix = glm::mat4(1.0);
    View = glm::mat4(1.0);
 
