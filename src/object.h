@@ -22,10 +22,12 @@ class object{
 
       object(int v_number,int i_number, GLfloat *Vertices,GLushort *index);
 
-      ~object(); 
+      ~object();
+      bool get_skybox() { return skybox; }
       void set_color(float r,float g,float b);
       void set_shininess(float shininess){Shininess = shininess;};
       void set_strength(float strength){Strength = strength;};
+      void set_skybox(bool b) { skybox = b; }
       void Model(glm::mat4 model_matrix);
       void push_right_matrix(glm::mat4 matrix);
       void push_left_matrix(glm::mat4 matrix);
@@ -35,9 +37,11 @@ class object{
       friend class scene;
    private:
       void render(GLint position,GLint normal, GLint texcoord);
+      void render_skybox(GLint position, GLint normal, GLint texcoord);
       bool indexed;
       bool wireframe;
       bool no_normal;
+      bool skybox;
       float color[3];
       float Shininess;
       float Strength;
@@ -66,16 +70,17 @@ object::object(){
    Strength = 1.0;
    Model_matrix = glm::mat4(1.0);
    //my_texture = new Texture();
+   skybox=false;
 };
 
 
 
 object::object(int v_number,int i_number, GLfloat *Vertices,GLushort *index):v_number(v_number),i_number(i_number){
-   indexed = true;
-   wireframe = false; 
-   no_normal = false;
-   no_texture = false;
-   glGenBuffers(1, &VBO);
+    indexed = true;
+    wireframe = false; 
+    no_normal = false;
+    no_texture = false;
+    glGenBuffers(1, &VBO);
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(GLfloat)*v_number*8, Vertices, GL_STATIC_DRAW);
  	glGenBuffers(1, &EBO);
@@ -86,6 +91,7 @@ object::object(int v_number,int i_number, GLfloat *Vertices,GLushort *index):v_n
     Shininess = 50.0;
     Strength = 1.0;
     Model_matrix = glm::mat4(1.0);
+    skybox = false;
 }
 
 
@@ -96,9 +102,19 @@ void object::load_texture2D_simple_bmp(const char* name, int header_size, int Wi
         cout << "Object without uv " << endl;
         exit(1);
     }
-    my_texture = new Texture(GL_TEXTURE_2D, name);
-    std::cout << "Load simple bmp" << std::endl;
-    my_texture->Load_simple_bmp(header_size, Width, Height, BGR);
+
+    if (skybox)
+    {
+        my_texture = new Texture(GL_TEXTURE_CUBE_MAP, name);
+        std::cout << "Load simple bmp" << std::endl;
+        my_texture->Load_simple_bmp(header_size, Width, Height, BGR);
+    }
+    else {
+        my_texture = new Texture(GL_TEXTURE_2D, name);
+        std::cout << "Load simple bmp" << std::endl;
+        my_texture->Load_simple_bmp(header_size, Width, Height, BGR);
+    }
+    
 }
 
 
@@ -154,6 +170,12 @@ void object::render(GLint position,GLint normal, GLint texcoord){
    }
    else{
 
+
+       if (skybox)
+       {
+           glDepthMask(GL_FALSE);
+          
+       }
        if (no_texture)
        {
            glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -163,16 +185,23 @@ void object::render(GLint position,GLint normal, GLint texcoord){
        }
 
        else {
+           
+
            glBindBuffer(GL_ARRAY_BUFFER, VBO);
            glVertexAttribPointer(position, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), 0);
            glVertexAttribPointer(normal, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)
                (3 * sizeof(float)));
            glVertexAttribPointer(texcoord, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float),
                (void*)(6 * sizeof(float)));
-
+          
        }
 
+       if (skybox)
+       {
+           glDepthMask(GL_TRUE);
+       }
 
+       
        
 
        if (!wireframe) {
@@ -201,11 +230,40 @@ void object::render(GLint position,GLint normal, GLint texcoord){
        }
 
        
+
+
+       
+
+       
        
    }
 
    
 
+}
+
+void object::render_skybox(GLint position, GLint normal, GLint texcoord)
+{
+    glDepthMask(GL_FALSE);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glVertexAttribPointer(position, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), 0);
+    glVertexAttribPointer(normal, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)
+        (3 * sizeof(float)));
+    glVertexAttribPointer(texcoord, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float),
+        (void*)(6 * sizeof(float)));
+
+    glPolygonMode(GL_FRONT, GL_LINE);
+    glPolygonMode(GL_BACK, GL_LINE);
+    if (!(indexed)) {
+        glDrawArrays(GL_TRIANGLES, 0, v_number);
+    }
+    else {
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+        glDrawElements(GL_TRIANGLES, i_number, GL_UNSIGNED_SHORT, NULL);
+    }
+    glPolygonMode(GL_FRONT, GL_FILL);
+    glPolygonMode(GL_BACK, GL_FILL);
+    glDepthMask(GL_TRUE);
 }
 
 #endif
