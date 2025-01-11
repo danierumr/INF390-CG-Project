@@ -1,0 +1,23 @@
+# ninja log v5
+236	275	7582225589005025	glad/glad.lib	9654ec81558e765c
+10	235	7582225588712585	glad/CMakeFiles/glad.dir/src/glad.c.obj	e9ddb574673c78c9
+33	639	7582579917055895	CMakeFiles/my_opengl_project.dir/src/main.cpp.obj	993e734b9025ca1d
+640	1088	7582579918157570	my_opengl_project.exe	7e44b4c0ce544192
+13	615	7582580237653783	CMakeFiles/my_opengl_project.dir/src/main.cpp.obj	993e734b9025ca1d
+616	1080	7582580238932565	my_opengl_project.exe	7e44b4c0ce544192
+3	606	7582583737887194	CMakeFiles/my_opengl_project.dir/src/main.cpp.obj	993e734b9025ca1d
+607	1056	7582583738918428	my_opengl_project.exe	7e44b4c0ce544192
+24	631	7582584151636018	CMakeFiles/my_opengl_project.dir/src/main.cpp.obj	993e734b9025ca1d
+631	1080	7582584152816750	my_opengl_project.exe	7e44b4c0ce544192
+31	625	7582584988910753	CMakeFiles/my_opengl_project.dir/src/main.cpp.obj	993e734b9025ca1d
+626	1068	7582584989838964	my_opengl_project.exe	7e44b4c0ce544192
+23	639	7582585262956050	CMakeFiles/my_opengl_project.dir/src/main.cpp.obj	993e734b9025ca1d
+639	1093	7582585264236326	my_opengl_project.exe	7e44b4c0ce544192
+26	628	7582585469625660	CMakeFiles/my_opengl_project.dir/src/main.cpp.obj	993e734b9025ca1d
+629	1052	7582585470670298	my_opengl_project.exe	7e44b4c0ce544192
+24	616	7582585786557667	CMakeFiles/my_opengl_project.dir/src/main.cpp.obj	993e734b9025ca1d
+616	1067	7582585787774705	my_opengl_project.exe	7e44b4c0ce544192
+25	655	7582587008157600	CMakeFiles/my_opengl_project.dir/src/main.cpp.obj	993e734b9025ca1d
+655	1068	7582587009134941	my_opengl_project.exe	7e44b4c0ce544192
+37	935	7582593038334388	CMakeFiles/my_opengl_project.dir/src/main.cpp.obj	993e734b9025ca1d
+935	1438	7582593039750545	my_opengl_project.exe	7e44b4c0ce544192
