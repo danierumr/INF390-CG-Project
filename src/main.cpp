@@ -14,7 +14,11 @@
 #include "loadobject.h"
 
 #define GLM_ENABLE_EXPERIMENTAL
+#include "glm/gtx/rotate_vector.hpp"
+#include <glm/ext.hpp>
+
 #include <glm/gtx/rotate_vector.hpp>
+
 
 using namespace std;
 
@@ -164,8 +168,20 @@ int main(void)
     }
   
     glEnable(GL_DEPTH_TEST);
+    
     scene my_scene;
     vector<object*> braco;
+
+    braco.push_back(read_obj_file("models/aviao2.obj"));
+    braco.push_back(read_obj_file("models/cubot.obj"));
+    my_scene.push_back_object(braco[0]);
+    
+    //my_scene.push_back_object(braco[1]);
+    braco[1]->set_skybox(true);
+    my_scene.skybox_obj = braco[1];
+    braco[0]->load_texture2D_simple_bmp("models/grama.bmp", 122, 256, 256);
+    braco[1]->load_texture2D_simple_bmp("models/ceu.bmp", 122, 256, 256);
+
     braco.push_back(read_obj_file("../models/aviao2.obj"));
     braco.push_back(read_obj_file("../models/cubo.obj"));
     my_scene.push_back_object(braco[0]);
@@ -173,20 +189,16 @@ int main(void)
     braco[0]->load_texture2D_simple_bmp("../models/ceu.bmp", 122, 256, 256);
     braco[1]->load_texture2D_simple_bmp("../models/texture.bmp", 138, 1000, 500);
 
-    glm::mat4 left_mod = glm::translate(glm::mat4(1.0), glm::vec3(0, 0, 4));
-    glm::mat4 left_scale = glm::scale(glm::mat4(1.0), glm::vec3(5, 5, 1));
+    glm::mat4 left_mod = glm::translate(glm::mat4(1.0), glm::vec3(0, 0, 0));
+    glm::mat4 left_scale = glm::scale(glm::mat4(1.0), glm::vec3(20, 20, 20));
 
     glm::mat4 plane_scale = glm::scale(glm::mat4(1.0), glm::vec3(0.15, 0.15, 0.15));
-
-    
-
-    braco[1]->push_left_matrix(left_mod);
     braco[1]->push_right_matrix(left_scale);
     
     glClearColor(1.0f, 1.0f, 1.0f, 0.0f);
     glViewport(0, 0,width , height);
     
-
+    bool shift_box = false;
     while (!glfwWindowShouldClose(window))
     {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
@@ -203,6 +215,7 @@ int main(void)
             do_move = false;
             move_vec = glm::vec3(braco[0]->get_Model_matrix()[2]);
             //move_vec[1] = 0;
+            //shift_box = true;
             
         }
 
@@ -222,8 +235,6 @@ int main(void)
         pos_x += global_direction[0];
         pos_y += global_direction[1];
         pos_z += global_direction[2];
-        
-        
         glm::mat4 matrix_now = glm::translate(glm::mat4(1.0), glm::vec3(pos_x, pos_y, pos_z));
         matrix_now = glm::rotate(glm::rotate(glm::rotate(matrix_now,glm::radians((float)worldx),glm::vec3(1.0,0.0,0.0)),glm::radians((float)worldy),glm::vec3(0.0,1.0,0.0)),glm::radians((float)worldz),glm::vec3(0.0,0.0,1.0));
         matrix_now = glm::rotate(glm::rotate(glm::rotate(matrix_now, glm::radians((float)modelx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)modely), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)modelz), glm::vec3(0.0, 0.0, 1.0));
@@ -232,22 +243,41 @@ int main(void)
         glm::vec3 cam_vec = glm::vec3(camerax, cameray, cameraz);
 
         cam_vec = glm::rotate(glm::rotate(glm::rotate(cam_vec, glm::radians((float)worldx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)worldy), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)worldz), glm::vec3(0.0, 0.0, 1.0));
-        
-        // glm::mat4 rot_cam = glm::rotate(glm::rotate(glm::rotate(glm::mat4(1.0), glm::radians((float)worldx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)worldy), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)worldz), glm::vec3(0.0, 0.0, 1.0));
-        
-        // cam_vec = glm::vec3(rot_cam * glm::vec4(cam_vec, 1.0));
-
-        //matrix_now = glm::translate(matrix_now, glm::vec3(pos_x, pos_y, pos_z));
 
         glm::mat4 back_matrix = glm::translate(glm::mat4(1.0), glm::vec3(pos_x, pos_y, pos_z));
 
         my_scene.LookAt(cam_vec[0] + pos_x, cam_vec[1] + pos_y, cam_vec[2] + pos_z, pos_x, pos_y, pos_z, 0.0, 1.0, 0.0);
 
        
+        
+
+        
+        //glm::mat4 box_disloc = glm::translate(braco[1]->get_Model_matrix(), glm::vec3(pos_x, pos_y, pos_z));
+        //braco[1]->push_left_matrix(box_disloc);
+
+       
 
         braco[0]->Model(matrix_now);
         braco[0]->push_right_matrix(plane_scale);
-        //braco[1]->Model(matrix_now);
+
+
+        
+        
+        glDepthMask(GL_FALSE);
+        /*GLint OldCullFaceMode;
+        glGetIntegerv(GL_CULL_FACE_MODE, &OldCullFaceMode);
+        GLint OldDepthFuncMode;
+        glGetIntegerv(GL_DEPTH_FUNC, &OldDepthFuncMode);
+        glCullFace(OldCullFaceMode);
+        glDepthFunc(OldDepthFuncMode);
+        glCullFace(GL_FRONT);
+        glDepthFunc(GL_LEQUAL);*/
+        my_scene.render_sky_box();
+
+       
+        glDepthMask(GL_TRUE);
+        
+       
         my_scene.render();              
         glfwSwapBuffers(window);
         glfwPollEvents();
