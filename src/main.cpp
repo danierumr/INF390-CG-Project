@@ -172,14 +172,10 @@ int main(void)
     scene my_scene;
 
     // map
-    object* sky = read_obj_file("../models/cubo.obj");
-    sky->set_skybox(true);
-    sky->load_texture2D_simple_bmp("../models/ceu.bmp", 122, 256, 256);
-    //my_scene.push_back_object(sky);
-
+    object* sky = read_obj_file("../models/esfera_sm.obj");
+    sky->load_texture2D_simple_bmp("../models/sphere_small.bmp", 138, 1000, 500);
     
-    my_scene.skybox_obj = sky;
-
+    my_scene.push_back_object(sky);
 
     vector<object*> plane;
     vector<glm::vec3> rel_pos;
@@ -221,7 +217,7 @@ int main(void)
     my_scene.push_back_objects(plane);
 
     glm::mat4 left_mod = glm::translate(glm::mat4(1.0), glm::vec3(0, 0, 0));
-    glm::mat4 left_scale = glm::scale(glm::mat4(1.0), glm::vec3(50, 50, 50));
+    glm::mat4 left_scale = glm::scale(glm::mat4(1.0), glm::vec3(500, 500, 500));
     sky->push_right_matrix(left_scale);
 
     glm::mat4 plane_scale = glm::scale(glm::mat4(1.0), glm::vec3(0.15, 0.15, 0.15));
@@ -253,10 +249,10 @@ int main(void)
     {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         if (ortho_per) {
-            my_scene.perspective(0.75, 1.0, 0.1, 200.0);
+            my_scene.perspective(0.75, 1.0, 0.1, 600.0);
         }
         else {
-            my_scene.Ortho3D(-2.0, 2.0, -2.0, 2.0, 0.0, 200.0);
+            my_scene.Ortho3D(-2.0, 2.0, -2.0, 2.0, 0.0, 600.0);
         }
 
 
@@ -342,26 +338,6 @@ int main(void)
             rotation_hex += 0.15f;
         else
             rotation_hex = 0;
-
-
-
-
-        glDepthMask(GL_FALSE);
-        /*GLint OldCullFaceMode;
-        glGetIntegerv(GL_CULL_FACE_MODE, &OldCullFaceMode);
-        GLint OldDepthFuncMode;
-        glGetIntegerv(GL_DEPTH_FUNC, &OldDepthFuncMode);
-        glCullFace(OldCullFaceMode);
-        glDepthFunc(OldDepthFuncMode);
-        glCullFace(GL_FRONT);
-        glDepthFunc(GL_LEQUAL);*/
-        my_scene.render_sky_box();
-        //glCullFace(OldCullFaceMode);
-        //glDepthFunc(OldDepthFuncMode)
-        glDepthMask(GL_TRUE);
-
-
-
 
         my_scene.render();
         glfwSwapBuffers(window);
