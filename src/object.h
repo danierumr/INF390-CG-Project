@@ -35,6 +35,8 @@ class object{
       void set_wireframe(bool on_wireframe){wireframe =  on_wireframe;};
       void load_texture2D_simple_bmp(const char* name, int header_size, int Width, int Height, int BGR);
       friend class scene;
+
+      void set_light_affects(bool val);
    private:
       void render(GLint position,GLint normal, GLint texcoord);
       void render_skybox(GLint position, GLint normal, GLint texcoord);
@@ -46,6 +48,7 @@ class object{
       float Shininess;
       float Strength;
       bool no_texture;
+      int lightAffect;
       glm::mat4 Model_matrix;
       GLuint VBO;
       GLuint EBO;
@@ -64,13 +67,13 @@ object::object(){
    wireframe = false;
    no_normal = true;
    CreateVertexBufferTriangle(VBO,EBO,v_number,i_number);
-   color[0] = 1.0;
-   color[1] = color[2] = 0.0;
+   color[0] = color[1] = color[2] = 1.0;
    Shininess = 50.0;
    Strength = 1.0;
    Model_matrix = glm::mat4(1.0);
    //my_texture = new Texture();
    skybox=false;
+   lightAffect = 1;
 };
 
 
@@ -86,15 +89,20 @@ object::object(int v_number,int i_number, GLfloat *Vertices,GLushort *index):v_n
  	glGenBuffers(1, &EBO);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(GLushort)*i_number, index, GL_STATIC_DRAW);
-    color[0] = 1.0;
-    color[1] = color[2] = 0.0;
+    color[0] = color[1] = color[2] = 1.0;
     Shininess = 50.0;
     Strength = 1.0;
     Model_matrix = glm::mat4(1.0);
     skybox = false;
+    lightAffect = 1;
 }
 
-
+void object::set_light_affects(bool val) {
+    if (val)
+        lightAffect = 1;
+    else
+        lightAffect = 0;
+}
 
 void object::load_texture2D_simple_bmp(const char* name, int header_size, int Width, int
     Height, int BGR = 0) {

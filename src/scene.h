@@ -179,7 +179,7 @@ void scene::render(){
         glUniformMatrix3fv(normal_u,1,GL_FALSE,glm::value_ptr(glm::inverseTranspose(glm::mat3(View*((**it).Model_matrix)))));
 
         glUniform1i(gSampler, 0);
-        glUniform1i(texture_combiner_u, 0);
+        glUniform1i(texture_combiner_u, (**it).lightAffect);
 
         if ((**it).my_texture != nullptr)
         {

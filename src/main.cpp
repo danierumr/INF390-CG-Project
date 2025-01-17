@@ -30,8 +30,9 @@ bool re = false;
 
 float turb_rotate = 0.f;
 float flap_v = 0.f;
+float flap_h = 0.f;
 
-bool l_pressed=false;
+bool l_pressed = false;
 
 
 enum land_state
@@ -53,6 +54,7 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
 {
     turb_rotate = 0.f;
     flap_v = 0.f;
+    flap_h = 0.f;
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
         glfwSetWindowShouldClose(window, GLFW_TRUE);
     if (key == GLFW_KEY_P && action == GLFW_PRESS)
@@ -62,30 +64,6 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
     if (action == GLFW_REPEAT || action == GLFW_PRESS) {
         switch (key)
         {
-            case GLFW_KEY_Q:
-                if (mods == GLFW_MOD_SHIFT) {
-                    worldx = (worldx + 5) % 360;
-                }
-                else {
-                    worldx = (worldx - 5) % 360;
-                }
-                break;
-            case GLFW_KEY_W:
-                if (mods == GLFW_MOD_SHIFT) {
-                    worldy = (worldy + 5) % 360;
-                }
-                else {
-                    worldy = (worldy - 5) % 360;
-                }
-
-            case GLFW_KEY_E:
-                if (mods == GLFW_MOD_SHIFT) {
-                    worldz = (worldz + 5) % 360;
-                }
-                else {
-                    worldz = (worldz - 5) % 360;
-                }
-                break;
                 
             case GLFW_KEY_A:
                 if (mods == GLFW_MOD_SHIFT) {
@@ -122,6 +100,16 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
                 do_move = true;
                 re = true;
                 turb_rotate = -45.f;
+                break;
+
+            case GLFW_KEY_W:
+                worldx = (worldx + 1) % 360;
+                flap_h = -1.f;
+                break;
+
+            case GLFW_KEY_S:
+                worldx = (worldx - 1) % 360;
+                flap_h = 1.f;
                 break;
 
             default:
@@ -176,6 +164,7 @@ int main(void)
     // map
     object* sky = read_obj_file("../models/esfera_sm.obj");
     sky->load_texture2D_simple_bmp("../models/sphere_small.bmp", 138, 1000, 500);
+    sky->set_light_affects(false);
 
     my_scene.push_back_object(sky);
 
@@ -191,15 +180,15 @@ int main(void)
     // Back flap
     plane.push_back(read_obj_file("../models/plane/plane_back_flap.obj"));
     plane[1]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
-    rel_pos.push_back(glm::vec3(0.f, 3.8f, 5.13f));
+    rel_pos.push_back(glm::vec3(0.f, 3.8f, -5.13f));
     // Left flap
     plane.push_back(read_obj_file("../models/plane/plane_left_flap.obj"));
     plane[2]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
-    rel_pos.push_back(glm::vec3(4.f, 0.73f, 0.76f));
+    rel_pos.push_back(glm::vec3(4.f, 0.73f, -0.76f));
     // Right flap
     plane.push_back(read_obj_file("../models/plane/plane_right_flap.obj"));
     plane[3]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
-    rel_pos.push_back(glm::vec3(-4.f, 0.73f, 0.76f));
+    rel_pos.push_back(glm::vec3(-4.f, 0.73f, -0.76f));
     // Left turb
     plane.push_back(read_obj_file("../models/plane/plane_left_turb.obj"));
     plane[4]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
@@ -219,7 +208,7 @@ int main(void)
     // Vertical flap
     plane.push_back(read_obj_file("../models/plane/flap_v.obj"));
     plane[8]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
-    rel_pos.push_back(glm::vec3(0.f, 2.4f, 4.08f));
+    rel_pos.push_back(glm::vec3(0.f, 2.4f, -4.08f));
 
     my_scene.push_back_objects(plane);
 
@@ -317,8 +306,14 @@ int main(void)
 
 
         // Transformations
-        for (int i = 0; i < 4; i++) {
-            plane[i]->Model(matrix_now * plane_scale);
+        plane[0]->Model(matrix_now * plane_scale);
+
+        /* Flaps */
+        for(int i = 1;i<4;i++) {
+            glm::mat4 flap_to_origin = glm::translate(glm::mat4(1.f), -rel_pos[i]);
+            glm::mat4 flap_rotation = glm::rotate(glm::mat4(1.f), glm::radians(flap_h*45.f), glm::vec3(1.f, 0.f, 0.f));
+            glm::mat4 flap_to_pos = glm::translate(glm::mat4(1.f), rel_pos[i]);
+            plane[i]->Model(matrix_now * plane_scale * flap_to_pos * flap_rotation * flap_to_origin);
         }
 
         /* Turb */
@@ -347,9 +342,9 @@ int main(void)
         plane[7]->Model(matrix_now * plane_scale * rturb_to_pos * rturb_rotation * rhex_to_rel_pos * rhex_rotation * rhex_to_origin);
 
         /* Vertical flap */
-        glm::mat4 flapv_to_origin = glm::translate(glm::mat4(1.f), rel_pos[8]);
+        glm::mat4 flapv_to_origin = glm::translate(glm::mat4(1.f), -rel_pos[8]);
         glm::mat4 flapv_rotation = glm::rotate(glm::mat4(1.f), glm::radians(flap_v*45.f), glm::vec3(0.f, 1.f, 0.f));
-        glm::mat4 flapv_to_pos = glm::translate(glm::mat4(1.f), -rel_pos[8]);
+        glm::mat4 flapv_to_pos = glm::translate(glm::mat4(1.f), rel_pos[8]);
         plane[8]->Model(matrix_now * plane_scale * flapv_to_pos * flapv_rotation * flapv_to_origin);
 
 
