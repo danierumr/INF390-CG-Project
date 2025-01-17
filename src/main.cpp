@@ -176,41 +176,41 @@ int main(void)
 
     // Loading plane parts and textures
     // Body
-    plane.push_back(read_obj_file("models/plane/plane_body.obj"));
-    plane[0]->load_texture2D_simple_bmp("models/plane/plane_body.bmp", 138, 256, 256);
+    plane.push_back(read_obj_file("../models/plane/plane_body.obj"));
+    plane[0]->load_texture2D_simple_bmp("../models/plane/plane_body.bmp", 138, 256, 256);
     rel_pos.push_back(glm::vec3(0.f, 0.f, 0.f));
     glm::mat4 plane_scale = glm::scale(glm::mat4(1.0), glm::vec3(0.15, 0.15, 0.15));
     // Back flap
-    plane.push_back(read_obj_file("models/plane/plane_back_flap.obj"));
-    plane[1]->load_texture2D_simple_bmp("models/plane/flap_color.bmp", 138, 256, 256);
+    plane.push_back(read_obj_file("../models/plane/plane_back_flap.obj"));
+    plane[1]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     rel_pos.push_back(glm::vec3(0.f, 3.8f, -5.13f));
     // Left flap
-    plane.push_back(read_obj_file("models/plane/plane_left_flap.obj"));
-    plane[2]->load_texture2D_simple_bmp("models/plane/flap_color.bmp", 138, 256, 256);
+    plane.push_back(read_obj_file("../models/plane/plane_left_flap.obj"));
+    plane[2]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     rel_pos.push_back(glm::vec3(4.f, 0.73f, -0.76f));
     // Right flap
     plane.push_back(read_obj_file("models/plane/plane_right_flap.obj"));
     plane[3]->load_texture2D_simple_bmp("models/plane/flap_color.bmp", 138, 256, 256);
     rel_pos.push_back(glm::vec3(-4.f, 0.73f, -0.76f));
     // Left turb
-    plane.push_back(read_obj_file("models/plane/plane_left_turb.obj"));
-    plane[4]->load_texture2D_simple_bmp("models/plane/flap_color.bmp", 138, 256, 256);
+    plane.push_back(read_obj_file("../models/plane/plane_left_turb.obj"));
+    plane[4]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     rel_pos.push_back(glm::vec3(7.11f, 1.13f, 0.08f));
     // Right turb
-    plane.push_back(read_obj_file("models/plane/plane_right_turb.obj"));
-    plane[5]->load_texture2D_simple_bmp("models/plane/flap_color.bmp", 138, 256, 256);
+    plane.push_back(read_obj_file("../models/plane/plane_right_turb.obj"));
+    plane[5]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     rel_pos.push_back(glm::vec3(-7.11f, 1.13f, 0.08f));
     // Left hex
-    plane.push_back(read_obj_file("models/plane/plane_left_hex.obj"));
-    plane[6]->load_texture2D_simple_bmp("models/grama.bmp", 122, 256, 256);
+    plane.push_back(read_obj_file("../models/plane/plane_left_hex.obj"));
+    plane[6]->load_texture2D_simple_bmp("../models/grama.bmp", 122, 256, 256);
     rel_pos.push_back(glm::vec3(0.f, 0.84f, 0.f));
     // Right hex
-    plane.push_back(read_obj_file("models/plane/plane_right_hex.obj"));
-    plane[7]->load_texture2D_simple_bmp("models/grama.bmp", 122, 256, 256);
+    plane.push_back(read_obj_file("../models/plane/plane_right_hex.obj"));
+    plane[7]->load_texture2D_simple_bmp("../models/grama.bmp", 122, 256, 256);
     rel_pos.push_back(glm::vec3(0.f, 0.84f, 0.f));
     // Vertical flap
-    plane.push_back(read_obj_file("models/plane/flap_v.obj"));
-    plane[8]->load_texture2D_simple_bmp("models/plane/flap_color.bmp", 138, 256, 256);
+    plane.push_back(read_obj_file("../models/plane/flap_v.obj"));
+    plane[8]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     rel_pos.push_back(glm::vec3(0.f, 2.4f, -4.08f));
 
     my_scene.push_back_objects(plane);
@@ -218,10 +218,10 @@ int main(void)
     glm::mat4 sky_scale = glm::scale(glm::mat4(1.0), glm::vec3(500, 500, 500));
     sky->Model(sky_scale);
 
-    object* ground = read_obj_file("models/cubo.obj");
+    object* ground = read_obj_file("../models/cubo.obj");
     my_scene.push_back_object(ground);
 
-    ground->load_texture2D_simple_bmp("models/grama.bmp", 122, 256, 256);
+    ground->load_texture2D_simple_bmp("../models/grama.bmp", 122, 256, 256);
 
     glm::mat4 ground_transf = glm::scale(glm::translate(glm::mat4(1.0), glm::vec3(0, -99, 0)), glm::vec3(50, 50, 50));
     ground->Model(ground_transf);
