@@ -30,6 +30,18 @@ bool re = false;
 
 float turb_rotate = 0.f;
 
+bool l_pressed=false;
+
+
+enum land_state
+{
+    on_air = 0,
+    landed=1,
+
+};
+
+int landing_state = 0;
+
 
 static void error_callback(int error, const char* description)
 {
@@ -80,6 +92,18 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
                 cameraz = cameraz - 0.1;
             }
             break;
+
+        case GLFW_KEY_L:
+        {
+            if (l_pressed == false)
+            {
+                l_pressed = true;
+
+
+            }
+
+            break;
+        }
 
         case GLFW_KEY_LEFT:
             //pos_y = pos_y + 0.1;
@@ -174,7 +198,7 @@ int main(void)
     // map
     object* sky = read_obj_file("../models/esfera_sm.obj");
     sky->load_texture2D_simple_bmp("../models/sphere_small.bmp", 138, 1000, 500);
-    
+
     my_scene.push_back_object(sky);
 
     vector<object*> plane;
@@ -281,6 +305,33 @@ int main(void)
         pos_x += global_direction[0];
         pos_y += global_direction[1];
         pos_z += global_direction[2];
+
+
+
+        if (l_pressed == true)
+        {
+            if (landing_state == land_state::on_air)
+            {
+                pos_y -= 0.1;
+
+                if (pos_y <= -40)
+                {
+                    l_pressed = false;
+                    landing_state = land_state::landed;
+                }
+            }
+
+            if (landing_state == land_state::landed)
+            {
+                pos_y += 0.1;
+
+                if (pos_y >= 0)
+                {
+                    l_pressed = false;
+                    landing_state = land_state::on_air;
+                }
+            }
+        }
 
 
         glm::mat4 matrix_now = glm::translate(glm::mat4(1.0), glm::vec3(pos_x, pos_y, pos_z));
