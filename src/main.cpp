@@ -29,6 +29,7 @@ bool do_move = false;
 bool re = false;
 
 float turb_rotate = 0.f;
+float flap_v = 0.f;
 
 bool l_pressed=false;
 
@@ -50,6 +51,8 @@ static void error_callback(int error, const char* description)
 
 static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
+    turb_rotate = 0.f;
+    flap_v = 0.f;
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
         glfwSetWindowShouldClose(window, GLFW_TRUE);
     if (key == GLFW_KEY_P && action == GLFW_PRESS)
@@ -57,103 +60,78 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
     if (key == GLFW_KEY_O && action == GLFW_PRESS)
         ortho_per = false;
     if (action == GLFW_REPEAT || action == GLFW_PRESS) {
-        turb_rotate = 0.f;
         switch (key)
         {
-        case GLFW_KEY_Q:
-            if (mods == GLFW_MOD_SHIFT) {
-                worldx = (worldx + 5) % 360;
-            }
-            else {
-                worldx = (worldx - 5) % 360;
-            }
-            break;
-        case GLFW_KEY_W:
-            if (mods == GLFW_MOD_SHIFT) {
-                worldy = (worldy + 5) % 360;
-            }
-            else {
-                worldy = (worldy - 5) % 360;
-            }
+            case GLFW_KEY_Q:
+                if (mods == GLFW_MOD_SHIFT) {
+                    worldx = (worldx + 5) % 360;
+                }
+                else {
+                    worldx = (worldx - 5) % 360;
+                }
+                break;
+            case GLFW_KEY_W:
+                if (mods == GLFW_MOD_SHIFT) {
+                    worldy = (worldy + 5) % 360;
+                }
+                else {
+                    worldy = (worldy - 5) % 360;
+                }
 
-        case GLFW_KEY_E:
-            if (mods == GLFW_MOD_SHIFT) {
-                worldz = (worldz + 5) % 360;
-            }
-            else {
-                worldz = (worldz - 5) % 360;
-            }
-            break;
-        case GLFW_KEY_A:
-            if (mods == GLFW_MOD_SHIFT) {
-                cameraz = cameraz + 0.1;
-            }
-            else {
-                cameraz = cameraz - 0.1;
-            }
-            break;
+            case GLFW_KEY_E:
+                if (mods == GLFW_MOD_SHIFT) {
+                    worldz = (worldz + 5) % 360;
+                }
+                else {
+                    worldz = (worldz - 5) % 360;
+                }
+                break;
+                
+            case GLFW_KEY_A:
+                if (mods == GLFW_MOD_SHIFT) {
+                    cameraz = cameraz + 0.1;
+                }
+                else {
+                    cameraz = cameraz - 0.1;
+                }
+                break;
 
-        case GLFW_KEY_L:
-        {
-            if (l_pressed == false)
-            {
-                l_pressed = true;
+            case GLFW_KEY_L:
+                if (l_pressed == false)
+                {
+                    l_pressed = true;
+                }
+                break;
 
+            case GLFW_KEY_LEFT:
+                worldy = (worldy + 1) % 360;
+                flap_v = -1.f;
+                break;
 
-            }
+            case GLFW_KEY_RIGHT:
+                worldy = (worldy - 1) % 360;
+                flap_v = 1.f;
+                break;
 
-            break;
+            case GLFW_KEY_UP:
+                do_move = true;
+                turb_rotate = 45.f;
+                break;
+
+            case GLFW_KEY_DOWN:
+                do_move = true;
+                re = true;
+                turb_rotate = -45.f;
+                break;
+
+            default:
+                break;
+
         }
-
-        case GLFW_KEY_LEFT:
-            //pos_y = pos_y + 0.1;
-            worldy = (worldy + 1) % 360;
-
-
-            //camerax = camerax + 0.1;
-
-            break;
-
-        case GLFW_KEY_RIGHT:
-            //pos_x = pos_x - 0.1;
-            //pos_z = pos_z + 0.1;
-            worldy = (worldy - 1) % 360;
-
-
-
-            //camerax = camerax + 0.1;
-
-            break;
-
-        case GLFW_KEY_UP:
-            //pos_z = pos_z + 0.1;
-            do_move = true;
-            //camerax = camerax + 0.1;
-            turb_rotate = 45.f;
-
-            break;
-
-        case GLFW_KEY_DOWN:
-            //pos_z = pos_z + 0.1;
-            do_move = true;
-            re = true;
-            //camerax = camerax + 0.1;
-            turb_rotate = -45.f;
-
-            break;
-
-
-
-        default:
-            break;
-        }
-
-
-
-
     }
-
 }
+
+
 void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
 {
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
@@ -209,6 +187,7 @@ int main(void)
     plane.push_back(read_obj_file("../models/plane/plane_body.obj"));
     plane[0]->load_texture2D_simple_bmp("../models/plane/plane_body.bmp", 138, 256, 256);
     rel_pos.push_back(glm::vec3(0.f, 0.f, 0.f));
+    glm::mat4 plane_scale = glm::scale(glm::mat4(1.0), glm::vec3(0.15, 0.15, 0.15));
     // Back flap
     plane.push_back(read_obj_file("../models/plane/plane_back_flap.obj"));
     plane[1]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
@@ -237,33 +216,26 @@ int main(void)
     plane.push_back(read_obj_file("../models/plane/plane_right_hex.obj"));
     plane[7]->load_texture2D_simple_bmp("../models/grama.bmp", 122, 256, 256);
     rel_pos.push_back(glm::vec3(0.f, 0.84f, 0.f));
+    // Vertical flap
+    plane.push_back(read_obj_file("../models/plane/flap_v.obj"));
+    plane[8]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
+    rel_pos.push_back(glm::vec3(0.f, 2.4f, 4.08f));
 
     my_scene.push_back_objects(plane);
 
-    glm::mat4 left_mod = glm::translate(glm::mat4(1.0), glm::vec3(0, 0, 0));
-    glm::mat4 left_scale = glm::scale(glm::mat4(1.0), glm::vec3(500, 500, 500));
-    sky->push_right_matrix(left_scale);
-
-    glm::mat4 plane_scale = glm::scale(glm::mat4(1.0), glm::vec3(0.15, 0.15, 0.15));
-
+    glm::mat4 sky_scale = glm::scale(glm::mat4(1.0), glm::vec3(500, 500, 500));
+    sky->Model(sky_scale);
 
     object* ground = read_obj_file("../models/cubo.obj");
     my_scene.push_back_object(ground);
 
     ground->load_texture2D_simple_bmp("../models/grama.bmp", 122, 256, 256);
 
-    glm::mat4 ground_scale = glm::scale(glm::mat4(1.0), glm::vec3(50, 50, 50));
-    glm::mat4 ground_mod = glm::translate(glm::mat4(1.0), glm::vec3(0, -99, 0));
-    ground->push_left_matrix(ground_scale);
-    ground->push_left_matrix(ground_mod);
+    glm::mat4 ground_transf = glm::scale(glm::translate(glm::mat4(1.0), glm::vec3(0, -99, 0)), glm::vec3(50, 50, 50));
+    ground->Model(ground_transf);
 
     glClearColor(1.0f, 1.0f, 1.0f, 0.0f);
     glViewport(0, 0, width, height);
-
-
-
-
-    bool shift_box = false;
 
 
     float rotation_hex = 0.0;
@@ -285,16 +257,11 @@ int main(void)
         {
             do_move = false;
             move_vec = glm::vec3(plane[0]->get_Model_matrix()[2]);
-            //move_vec[1] = 0;
-
         }
 
-        //move_vec = glm::rotate(glm::rotate(glm::rotate(move_vec, glm::radians((float)worldx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)worldy), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)worldz), glm::vec3(0.0, 0.0, 1.0));
 
         glm::vec4 global_direction = glm::vec4(move_vec, 0.0);
 
-
-        //global_direction = global_direction * braco[0]->get_Model_matrix();
 
         if (re)
         {
@@ -343,12 +310,6 @@ int main(void)
 
         cam_vec = glm::rotate(glm::rotate(glm::rotate(cam_vec, glm::radians((float)worldx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)worldy), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)worldz), glm::vec3(0.0, 0.0, 1.0));
 
-        // glm::mat4 rot_cam = glm::rotate(glm::rotate(glm::rotate(glm::mat4(1.0), glm::radians((float)worldx), glm::vec3(1.0, 0.0, 0.0)), glm::radians((float)worldy), glm::vec3(0.0, 1.0, 0.0)), glm::radians((float)worldz), glm::vec3(0.0, 0.0, 1.0));
-
-        // cam_vec = glm::vec3(rot_cam * glm::vec4(cam_vec, 1.0));
-
-        //matrix_now = glm::translate(matrix_now, glm::vec3(pos_x, pos_y, pos_z));
-
         glm::mat4 back_matrix = glm::translate(glm::mat4(1.0), glm::vec3(pos_x, pos_y, pos_z));
 
         my_scene.LookAt(cam_vec[0] + pos_x, cam_vec[1] + pos_y, cam_vec[2] + pos_z, pos_x, pos_y, pos_z, 0.0, 1.0, 0.0);
@@ -384,6 +345,13 @@ int main(void)
         glm::mat4 rhex_rotation = glm::rotate(glm::mat4(1.f), glm::radians(-rotation_hex), glm::vec3(0.f, 1.f, 0.f));
         glm::mat4 rhex_to_rel_pos = glm::translate(glm::mat4(1.f), rel_pos[7]);
         plane[7]->Model(matrix_now * plane_scale * rturb_to_pos * rturb_rotation * rhex_to_rel_pos * rhex_rotation * rhex_to_origin);
+
+        /* Vertical flap */
+        glm::mat4 flapv_to_origin = glm::translate(glm::mat4(1.f), rel_pos[8]);
+        glm::mat4 flapv_rotation = glm::rotate(glm::mat4(1.f), glm::radians(flap_v*45.f), glm::vec3(0.f, 1.f, 0.f));
+        glm::mat4 flapv_to_pos = glm::translate(glm::mat4(1.f), -rel_pos[8]);
+        plane[8]->Model(matrix_now * plane_scale * flapv_to_pos * flapv_rotation * flapv_to_origin);
+
 
         if (rotation_hex < 360.f)
             rotation_hex += 0.15f;
