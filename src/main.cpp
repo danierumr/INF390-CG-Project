@@ -264,7 +264,9 @@ int main(void)
     
     float rotation_hex = 0.0;
     glm::vec4 current_cam_pos(camerax, cameray, cameraz, 1.0);
-    glm::vec4 current_cam_up(0.f, 1.f, 0.f, 1.f);;
+    glm::vec4 current_cam_up(0.f, 1.f, 0.f, 1.f);
+
+    glm::mat4 mat_rot(1.0);
 
     while (!glfwWindowShouldClose(window))
     {
@@ -283,11 +285,15 @@ int main(void)
         worldy = (worldy - flap_v*rot_rate);
         if(worldy < -360.0 || worldy > 360.0) worldy = 0.0;
         //Up and down
+        float limit_rx = 40.0;
         worldx = (worldx - flap_h*rot_rate);
-        if(worldx < -360.0 || worldx > 360.0) worldx = 0.0;
+        if(worldx < -limit_rx) { worldx = -limit_rx; flap_h = 0.0; }
+        else if(worldx > limit_rx) { worldx = limit_rx; flap_h = 0.0; }
 
-        
-        glm::mat4 mat_rot = glm::rotate(glm::rotate(glm::rotate(glm::mat4(1.0),glm::radians((float)worldx),glm::vec3(1.0,0.0,0.0)),glm::radians((float)worldy),glm::vec3(0.0,1.0,0.0)),glm::radians((float)worldz),glm::vec3(0.0,0.0,1.0));
+        glm::mat4 mat_rot_x = glm::rotate(glm::mat4(1.0f), glm::radians(worldx), glm::vec3(1.0f, 0.0f, 0.0f));
+        glm::mat4 mat_rot_y = glm::rotate(glm::mat4(1.0f), glm::radians(worldy), glm::vec3(0.0f, 1.0f, 0.0f));
+
+        mat_rot = mat_rot_y * mat_rot_x;
 
         // Transformations
         plane[0]->Model(mat_rot * plane_scale);
