@@ -1,4 +1,4 @@
-back_flap   0       3.8     5.13
+back_flap   0       3.8     -5.13
 left_flap   4       0.73    0.76
 right_flap  -4      0.73    0.76
 left_turb   7.11    1.13    0.08

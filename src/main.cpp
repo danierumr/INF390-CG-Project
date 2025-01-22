@@ -183,9 +183,14 @@ int main(void)
     scene my_scene;
     
     LightProperties light0,light1;
-    set_light_default(light0); 
+    set_light_default(light0);
+    light0.position[0] = 2.0;
+    light0.position[1] = 5.0;
+
     
     my_scene.set_light(0, light0);
+
+    my_scene.set_shadow_light_0(2.0, 0.1, 20.0, 0.0, 0.0, 0.0);
 
     // map
     object* sky = read_obj_file("../models/esfera_sm.obj");
@@ -198,55 +203,85 @@ int main(void)
     vector<object*> plane;
     vector<glm::vec3> rel_pos;
 
+    bool complex = false;
+
+    string plane_dir = "../models/plane/";
+    if(complex) plane_dir = "../models/complex_plane/";
+
     // Loading plane parts and textures
     glm::mat4 plane_scale = glm::scale(glm::mat4(1.0), glm::vec3(0.15, 0.15, 0.15));
     // Body
-    plane.push_back(read_obj_file("../models/plane/plane_body.obj"));
+    plane.push_back(read_obj_file(plane_dir+"plane_body.obj"));
     plane[0]->load_texture2D_simple_bmp("../models/plane/plane_body.bmp", 138, 256, 256);
     plane[0]->set_texture_combiner(2);
-    rel_pos.push_back(glm::vec3(0.f, 0.f, 0.f));
+    
     // Back flap
-    plane.push_back(read_obj_file("../models/plane/plane_back_flap.obj"));
+    plane.push_back(read_obj_file(plane_dir+"plane_back_flap.obj"));
     plane[1]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     plane[1]->set_texture_combiner(2);
-    rel_pos.push_back(glm::vec3(0.f, 3.8f, -5.13f));
+    
     // Left flap
-    plane.push_back(read_obj_file("../models/plane/plane_left_flap.obj"));
+    plane.push_back(read_obj_file(plane_dir+"plane_left_flap.obj"));
     plane[2]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     plane[2]->set_texture_combiner(2);
-    rel_pos.push_back(glm::vec3(4.f, 0.73f, -0.76f));
+    
     // Right flap
-    plane.push_back(read_obj_file("../models/plane/plane_right_flap.obj"));
+    plane.push_back(read_obj_file(plane_dir+"plane_right_flap.obj"));
     plane[3]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     plane[3]->set_texture_combiner(2);
-    rel_pos.push_back(glm::vec3(-4.f, 0.73f, -0.76f));
+    
     // Left turb
-    plane.push_back(read_obj_file("../models/plane/plane_left_turb.obj"));
+    plane.push_back(read_obj_file(plane_dir+"plane_left_turb.obj"));
     plane[4]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     plane[4]->set_texture_combiner(2);
-    rel_pos.push_back(glm::vec3(7.11f, 1.13f, 0.08f));
+    
     // Right turb
-    plane.push_back(read_obj_file("../models/plane/plane_right_turb.obj"));
+    plane.push_back(read_obj_file(plane_dir+"plane_right_turb.obj"));
     plane[5]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     plane[5]->set_texture_combiner(2);
-    rel_pos.push_back(glm::vec3(-7.11f, 1.13f, 0.08f));
+    
     // Left hex
-    plane.push_back(read_obj_file("../models/plane/plane_left_hex.obj"));
+    plane.push_back(read_obj_file(plane_dir+"plane_left_hex.obj"));
     plane[6]->load_texture2D_simple_bmp("../models/grama.bmp", 122, 256, 256);
     plane[6]->set_texture_combiner(2);
-    rel_pos.push_back(glm::vec3(0.f, 0.84f, 0.f));
+    
     // Right hex
     plane.push_back(read_obj_file("../models/plane/plane_right_hex.obj"));
     plane[7]->load_texture2D_simple_bmp("../models/grama.bmp", 122, 256, 256);
     plane[7]->set_texture_combiner(2);
-    rel_pos.push_back(glm::vec3(0.f, 0.84f, 0.f));
+    
     // Vertical flap
-    plane.push_back(read_obj_file("../models/plane/flap_v.obj"));
+    plane.push_back(read_obj_file(plane_dir+"flap_v.obj"));
     plane[8]->load_texture2D_simple_bmp("../models/plane/flap_color.bmp", 138, 256, 256);
     plane[8]->set_texture_combiner(2);
-    rel_pos.push_back(glm::vec3(0.f, 2.4f, -4.08f));
+    
 
     my_scene.push_back_objects(plane);
+
+
+    // Relative position
+    // Simple and complex
+    if(!complex){
+        rel_pos.push_back(glm::vec3(0.f, 0.f, 0.f)); // Body
+        rel_pos.push_back(glm::vec3(0.f, 3.8f, -5.13f)); // Back flap
+        rel_pos.push_back(glm::vec3(4.f, 0.73f, -0.76f)); // L flap
+        rel_pos.push_back(glm::vec3(-4.f, 0.73f, -0.76f)); // R flap
+        rel_pos.push_back(glm::vec3(7.11f, 1.13f, 0.08f)); // L turb
+        rel_pos.push_back(glm::vec3(-7.11f, 1.13f, 0.08f)); // R turb
+        rel_pos.push_back(glm::vec3(0.f, 0.84f, 0.f)); // L hex
+        rel_pos.push_back(glm::vec3(0.f, 0.84f, 0.f)); // R hex
+        rel_pos.push_back(glm::vec3(0.f, 2.4f, -4.08f)); // flap V
+    } else {
+        rel_pos.push_back(glm::vec3(0.f, 0.f, 0.f)); // Body
+        rel_pos.push_back(glm::vec3(0.f, 0.35f, -3.15f)); // Back flap
+        rel_pos.push_back(glm::vec3(2.47f, 0.67f, 0.f)); // L flap
+        rel_pos.push_back(glm::vec3(-2.47f, 0.67f, 0.f)); // R flap
+        rel_pos.push_back(glm::vec3(5.f, 0.75f, -0.6f)); // L turb
+        rel_pos.push_back(glm::vec3(-5.f, 0.75f, -0.6f)); // R turb
+        rel_pos.push_back(glm::vec3(-0.15f, 1.15f, 0.f)); // L hex
+        rel_pos.push_back(glm::vec3(-0.15f, 1.15f, 0.f)); // R hex
+        rel_pos.push_back(glm::vec3(0.02f, 1.12f, 3.5f)); // flap V
+    }
 
     // Ground
     object* ground = read_obj_file("../models/cubo.obj");
@@ -280,7 +315,7 @@ int main(void)
 
 
         // Calculate rotations
-        float rot_rate = 0.05;
+        float rot_rate = 0.025;
         //Left and right
         worldy = (worldy - flap_v*rot_rate);
         if(worldy < -360.0 || worldy > 360.0) worldy = 0.0;

@@ -48,7 +48,7 @@ class scene{
       void set_light(int light_number, LightProperties my_light);
       void push_back_object(object *new_object);
       void push_back_objects(vector<object*> new_objects);
-      void set_shadow_light_0(float fovy,float light_target_x,float light_target_y,float light_target_z);
+      void set_shadow_light_0(float fovy, float zNear, float zFar,float light_target_x,float light_target_y,float light_target_z);
       void set_shadow_on(bool Shadow_on){shadow_on = Shadow_on;};
     private:
       int Width,Height;
@@ -94,12 +94,10 @@ scene::scene(){
    
 
    shadow_map = new ShadowMapFBO();
-   shadow_map->Init(1800,1800);
+   shadow_map->Init(2000,2000);
    
    Projection_matrix = glm::mat4(1.0);
    View = glm::mat4(1.0);
-
- 
 
    shadow_on = false;
    shadow_fovy = 0.9;
@@ -125,10 +123,10 @@ scene::scene(){
    lights[0].linearAttenuation = 0.0;
    lights[0].quadraticAttenuation = 0.0;
 
-    Projection_matrixShadow = glm::perspective(0.9,1.0,0.1,20.0);
+   Projection_matrixShadow = glm::perspective(0.9,1.0,0.1,20.0);
    ViewShadow = glm::lookAt(
        glm::vec3(lights[0].position[0],lights[0].position[1],lights[0].position[1]),
-       glm::vec3(shadow_target[0],shadow_target[0],shadow_target[0]),
+       glm::vec3(shadow_target[0],shadow_target[1],shadow_target[2]),
        glm::vec3(0.0,1.0,0.0));
    
    
@@ -385,22 +383,22 @@ void scene::set_light(int light_number, LightProperties my_light){
                return;
           lights[light_number] = my_light;
           if(light_number==0)
-              set_shadow_light_0(shadow_fovy,shadow_target[0],shadow_target[0],shadow_target[0]);
+              set_shadow_light_0(shadow_fovy, 0.1, 20.0,shadow_target[0],shadow_target[1],shadow_target[2]);
         
           return;      
    
 }
 
-void scene::set_shadow_light_0(float fovy,float light_target_x,float light_target_y,float light_target_z){
+void scene::set_shadow_light_0(float fovy, float zNear, float zFar,float light_target_x,float light_target_y,float light_target_z){
      shadow_fovy = fovy;
      shadow_target[0] = light_target_x;
      shadow_target[1] = light_target_y;
      shadow_target[2] = light_target_z;
-     Projection_matrixShadow = glm::perspective(shadow_fovy,1.0f,0.1f,20.0f);
+     Projection_matrixShadow = glm::perspective(shadow_fovy,1.0f,zNear,zFar);
      
      ViewShadow = glm::lookAt(
        glm::vec3(lights[0].position[0],lights[0].position[1],lights[0].position[2]),
-       glm::vec3(shadow_target[0],shadow_target[0],shadow_target[0]),
+       glm::vec3(shadow_target[0],shadow_target[1],shadow_target[2]),
        glm::vec3(1.0,0.0,0.0));
       
 }
