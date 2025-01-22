@@ -85,42 +85,33 @@ object* read_obj_file(string filename){
     }        
     file.close();
     object *my_obj;
-    if(normal.empty()){
-        my_obj = new object(position.size()/3,index_position.size(),position.data(),index_position.data());
+    if(index_normal.empty() || index_uv.empty()){
+        cout << "No normal values ou uv values in obj file" << endl;
+        throw std::invalid_argument( "No normal values ou uv values in obj file" );
     }else{
         map<string,int> index_unique;
         vector<GLushort> index_final;
         vector<GLfloat> my_data;
         int key_index = 0;
         for(int i =0;i < index_position.size();i++){
-            if (false)
-            {
-                std::cerr << "Error parsing obj file: " << filename << std::endl;
-                throw std::ios_base::failure("Error parsing obj file: " + filename);
-            }
-            else {
+            string key = std::to_string(index_position[i])+":" + std::to_string(index_normal[i]) + ":" + std::to_string(index_uv[i]);
+            if(index_unique.find(key) == index_unique.end()){
+                index_unique[key] =  key_index;
+                my_data.push_back(position[index_position[i]*3]);
+                my_data.push_back(position[index_position[i]*3+1]);
+                my_data.push_back(position[index_position[i]*3+2]);
+                my_data.push_back(normal[index_normal[i]*3]);
+                my_data.push_back(normal[index_normal[i]*3+1]);
+                my_data.push_back(normal[index_normal[i]*3+2]);
+                my_data.push_back(uv[index_uv[i]*2]);
+                my_data.push_back(uv[index_uv[i]*2+1]);
 
-                string key = std::to_string(index_position[i]) + ":" + std::to_string(index_normal[i]) + ":" + std::to_string(index_uv[i]);
-
-                if (index_unique.find(key) == index_unique.end()) {
-                    index_unique[key] = key_index;
-                    my_data.push_back(position[index_position[i] * 3]);
-                    my_data.push_back(position[index_position[i] * 3 + 1]);
-                    my_data.push_back(position[index_position[i] * 3 + 2]);
-                    my_data.push_back(normal[index_normal[i] * 3]);
-                    my_data.push_back(normal[index_normal[i] * 3 + 1]);
-                    my_data.push_back(normal[index_normal[i] * 3 + 2]);
-                    my_data.push_back(uv[index_uv[i] * 2]);
-                    my_data.push_back(uv[index_uv[i] * 2 + 1]);
-                    index_final.push_back(key_index);
-                    key_index++;
-                }
-                else {
-                    index_final.push_back(index_unique[key]);
-                }
+                index_final.push_back(key_index);
+                key_index++;
+            }else{
+                index_final.push_back(index_unique[key]);
             }
         }
-
         my_obj = new object(my_data.size()/8,index_final.size(),my_data.data(),index_final.data());
     }
     return my_obj;
