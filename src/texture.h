@@ -38,7 +38,7 @@ Texture::Texture(GLenum TextureTarget, const std::string& FileName)
     m_fileName      = FileName;
 }
 
-bool Texture::Load_simple_bmp(int header_size,int Width,int Height,int BGR){
+/*bool Texture::Load_simple_bmp(int header_size,int Width,int Height,int BGR){
    GLubyte tex[Height][Width][3];
    try{
         ifstream arq(m_fileName,ios::binary);
@@ -85,6 +85,155 @@ bool Texture::Load_simple_bmp(int header_size,int Width,int Height,int BGR){
     m_imageHeight = Height;
     m_imageBPP = 3;
     LoadInternal((void*)tex);
+    return true;
+}
+*/
+
+bool Texture::Load_simple_bmp(int header_size,int Width,int Height,int BGR){
+   
+
+   /*std::vector<GLubyte> inside = std::vector < GLubyte>(3);
+   std::vector< std::vector<GLubyte>> inside2 = std::vector< std::vector<GLubyte>>(Width, inside);
+   std::vector< std::vector< std::vector<GLubyte>>> tex2 = std::vector< std::vector< std::vector<GLubyte>>>(Height, inside2);
+
+
+
+   std::fill(inside2.begin(),inside2.end(),inside);
+   std::fill(tex2.begin(), tex2.end(), inside2);*/
+
+    std::cout << "Width: " << Width << std::endl;
+   
+
+    if (Width ==256 && Height == 256)
+    {
+        const int h = Height;
+        //GLubyte tex[Height][Width][3];
+        GLubyte tex[256][256][3];
+        try {
+            ifstream arq(m_fileName, ios::binary);
+            char c;
+            if (!arq) {
+                cout << "Error ao abrir" << m_fileName;
+                exit(1);
+            }
+            int i = 0;
+            for (int i = 0; i < header_size; i++)
+                c = arq.get();
+            for (int i = 0; i < Height; i++)
+                for (int j = 0; j < Width; j++)
+                {
+                    if (!(BGR)) {
+                        c = arq.get();
+                        tex[i][j][2] = c;
+                        c = arq.get();
+                        tex[i][j][1] = c;
+                        c = arq.get();
+                        tex[i][j][0] = c;
+                    }
+                    else {
+                        c = arq.get();
+                        tex[i][j][0] = c;
+                        c = arq.get();
+                        tex[i][j][1] = c;
+                        c = arq.get();
+                        tex[i][j][2] = c;
+                    }
+
+                }
+
+            arq.close();
+            arq.clear();
+        }
+        catch (...)
+        {
+            cout << "Erro ao ler imagem" << endl;
+            return false;
+        }
+
+
+        m_imageWidth = Width;
+        m_imageHeight = Height;
+        m_imageBPP = 3;
+
+
+
+
+
+        
+        LoadInternal((void*)tex);
+        //Sfree(tex);
+    }
+
+
+    
+    if (Width >=  1000)
+    {
+
+        std::cout << "Background" << std::endl;
+        
+        //GLubyte tex[Height][Width][3];
+
+        GLubyte tex[500][1000][3];
+        //tex[0][0][0] = 1;
+        
+        try {
+            ifstream arq(m_fileName, ios::binary);
+            char c;
+            if (!arq) {
+                cout << "Error ao abrir" << m_fileName;
+                exit(1);
+            }
+            int i = 0;
+            for (int i = 0; i < header_size; i++)
+                c = arq.get();
+            for (int i = 0; i < Height; i++)
+                for (int j = 0; j < Width; j++)
+                {
+                    if (!(BGR)) {
+                        c = arq.get();
+                        tex[i][j][2] = c;
+                        c = arq.get();
+                        tex[i][j][1] = c;
+                        c = arq.get();
+                        tex[i][j][0] = c;
+                    }
+                    else {
+                        c = arq.get();
+                        tex[i][j][0] = c;
+                        c = arq.get();
+                        tex[i][j][1] = c;
+                        c = arq.get();
+                        tex[i][j][2] = c;
+                    }
+
+                }
+
+            arq.close();
+            arq.clear();
+        }
+        catch (...)
+        {
+            cout << "Erro ao ler imagem" << endl;
+            return false;
+        }
+
+
+        m_imageWidth = Width;
+        m_imageHeight = Height;
+        m_imageBPP = 3;
+
+        //auto out_tex = *tex;
+        LoadInternal(tex);
+        /*delete[] tex;
+        delete[] tex2;
+        delete[] tex3;*/
+    }
+
+
+
+   
+
+   
     return true;
 }
 
