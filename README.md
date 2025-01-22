@@ -1,4 +1,5 @@
-# Inf222_trabalho
-Trabalho da disciplina inf222
+# INF390 Computção Gráfica
+Trabalho da disciplina INF390
 
-Use as setas do teclado para mover o avião
+Setas - Para mover o avião
+WS - Para mirar cima e baixo avião
