@@ -19,13 +19,14 @@ GLint width = 800,height = 800;
 
 float worldx=0.0, worldy=0.0, worldz=0.0;
 float camerax=0.0,cameray=3.0,cameraz=-5.0;
-float posx=0.0, posy=0.0, posz=0.0;
+float posx=0.0, posy=5.0, posz=0.0;
 float move_dir=0.0;
 float turb_rotate = 0.f;
 float flap_v = 0.f;
 float flap_h = 0.f;
 
-bool landed = false;
+bool landing_takeoff = false;
+bool on_land = false;
 
 void set_light_default(LightProperties &light){
    light.is_camera_coordinate = true;
@@ -59,7 +60,10 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
         ortho_per = true;
     if ( key == GLFW_KEY_O && action == GLFW_PRESS ) 
        ortho_per = false;
-    if(action == GLFW_PRESS){
+    if ( key == GLFW_KEY_L && action == GLFW_PRESS ) 
+        landing_takeoff = true;
+    
+    if(action == GLFW_PRESS && !landing_takeoff && !on_land){
         switch (key)
         {
 
@@ -284,9 +288,10 @@ int main(void)
     }
 
     // Ground
+    float floor_height = -1.5f;
     object* ground = read_obj_file("../models/cubo.obj");
     ground->set_color(1.0,0.5,0.5);
-    glm::mat4 ground_transf = glm::scale(glm::translate(glm::mat4(1.0), glm::vec3(0, -2.0, 0)), glm::vec3(100.0, 0.1, 100.0));
+    glm::mat4 ground_transf = glm::scale(glm::translate(glm::mat4(1.0), glm::vec3(0, floor_height-.5f, 0)), glm::vec3(100.0, 0.1, 100.0));
     ground->Model(ground_transf);
 
     my_scene.push_back_object(ground);
@@ -302,6 +307,7 @@ int main(void)
     glm::vec4 current_cam_up(0.f, 1.f, 0.f, 1.f);
 
     glm::mat4 mat_rot(1.0);
+
 
     while (!glfwWindowShouldClose(window))
     {
@@ -325,8 +331,15 @@ int main(void)
         if(worldx < -limit_rx) { worldx = -limit_rx; flap_h = 0.0; }
         else if(worldx > limit_rx) { worldx = limit_rx; flap_h = 0.0; }
 
+        if(landing_takeoff) {
+            // Lock rotation to standard up
+            if(worldx < 0) worldx += 0.1;
+            else worldx -= 0.1;
+        }
+
         glm::mat4 mat_rot_x = glm::rotate(glm::mat4(1.0f), glm::radians(worldx), glm::vec3(1.0f, 0.0f, 0.0f));
         glm::mat4 mat_rot_y = glm::rotate(glm::mat4(1.0f), glm::radians(worldy), glm::vec3(0.0f, 1.0f, 0.0f));
+
 
         mat_rot = mat_rot_y * mat_rot_x;
 
@@ -372,16 +385,16 @@ int main(void)
         glm::mat4 flapv_to_pos = glm::translate(glm::mat4(1.f), rel_pos[8]);
         plane[8]->Model(mat_rot * plane_scale * flapv_to_pos * flapv_rotation * flapv_to_origin);
 
-        if (!landed){
+        if (posy>floor_height){
             if (rotation_hex < 360.f)
-                rotation_hex += 0.15f;
+                rotation_hex += 0.30f;
             else
                 rotation_hex = 0;
         }
 
 
         // Calculate camera position and up
-        glm::vec4 target_cam_pos = mat_rot * glm::vec4(camerax, cameray, cameraz, 1.0);
+        glm::vec4 target_cam_pos = mat_rot * glm::vec4(camerax, cameray, cameraz, 1.0f);
         glm::vec4 target_cam_up = mat_rot * glm::vec4(0.f, 1.f, 0.f, 1.f);
 
         // Calculate new position
@@ -390,6 +403,26 @@ int main(void)
         posx += new_pos[0];
         posy += new_pos[1];
         posz += new_pos[2];
+
+        if(posy < floor_height + 2.f && !landing_takeoff && !on_land ) posy = floor_height+2.f;
+
+        // If landing or taking off
+        if(landing_takeoff) {
+            if(!on_land) {
+                posy -= 0.002;
+                if (posy <= floor_height) {
+                    landing_takeoff = false;
+                    on_land = true;
+                }
+            } else {
+                float target_height = 7.f;
+                posy += 0.002;
+                if(posy >= target_height) {
+                    landing_takeoff = false;
+                    on_land = false;
+                }
+            }
+        }
 
         for(int i=0;i<9;i++){
             plane[i]->push_left_matrix(glm::translate(glm::mat4(1.f), glm::vec3(posx, posy, posz)));
