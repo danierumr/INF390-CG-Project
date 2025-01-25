@@ -99,7 +99,7 @@ scene::scene(){
    
 
    shadow_map = new ShadowMapFBO();
-   shadow_map->Init(2000,2000);
+   shadow_map->Init(3000,3000);
    
    Projection_matrix = glm::mat4(1.0);
    View = glm::mat4(1.0);
