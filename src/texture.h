@@ -196,11 +196,6 @@ bool Texture::Load_simple_bmp(int header_size,int Width,int Height,int BGR){
         LoadInternal(tex);
     }
 
-
-
-   
-
-   
     return true;
 }
 

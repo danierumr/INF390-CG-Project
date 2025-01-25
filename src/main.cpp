@@ -60,8 +60,13 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
         ortho_per = true;
     if ( key == GLFW_KEY_O && action == GLFW_PRESS ) 
        ortho_per = false;
-    if ( key == GLFW_KEY_L && action == GLFW_PRESS ) 
+    if ( key == GLFW_KEY_L && action == GLFW_PRESS ) {
         landing_takeoff = true;
+        move_dir = 0.0;
+        turb_rotate = 0.0;
+        flap_h = 0.0;
+        flap_v = 0.0;
+    }
     
     if(action == GLFW_PRESS && !landing_takeoff && !on_land){
         switch (key)
@@ -188,13 +193,13 @@ int main(void)
     
     LightProperties light0,light1;
     set_light_default(light0);
-    light0.position[0] = 2.0;
-    light0.position[1] = 5.0;
+    light0.position[0] = 20.0;
+    light0.position[1] = 100.0;
 
     
     my_scene.set_light(0, light0);
 
-    my_scene.set_shadow_light_0(2.0, 0.1, 20.0, 0.0, 0.0, 0.0);
+    my_scene.set_shadow_light_0(0.15, 10.0, 200.0, 0.0, 0.0, 0.0);
 
     // map
     object* sky = read_obj_file("../models/esfera_sm.obj");
@@ -290,11 +295,20 @@ int main(void)
     // Ground
     float floor_height = -1.5f;
     object* ground = read_obj_file("../models/cubo.obj");
-    ground->set_color(1.0,0.5,0.5);
-    glm::mat4 ground_transf = glm::scale(glm::translate(glm::mat4(1.0), glm::vec3(0, floor_height-.5f, 0)), glm::vec3(100.0, 0.1, 100.0));
+    ground->load_texture2D_simple_bmp("../models/ground.bmp", 122, 256, 256);
+    ground->set_texture_combiner(2);
+    glm::mat4 ground_transf = glm::scale(glm::translate(glm::mat4(1.0), glm::vec3(0, floor_height-.7f, 0)), glm::vec3(80.0, 0.1, 80.0));
     ground->Model(ground_transf);
 
     my_scene.push_back_object(ground);
+
+    // Tree
+    object* tree = read_obj_file("../models/tree.obj");
+    tree->load_texture2D_simple_bmp("../models/tree.bmp", 138, 256, 256);
+    tree->set_texture_combiner(2);
+    tree->Model(glm::translate(glm::mat4(1.f), glm::vec3(0.f, -2.2f, 0.f)));
+
+    my_scene.push_back_object(tree);
 
     
     //my_scene.set_width_height(width , height);
@@ -437,6 +451,12 @@ int main(void)
 
         // Focus on object
         my_scene.LookAt(current_cam_pos[0], current_cam_pos[1], current_cam_pos[2], posx, posy, posz, current_cam_up[0], current_cam_up[1], current_cam_up[2]);
+
+        // Shadow
+        my_scene.set_shadow_LookAt(20.0, 100.0, 0.0, posx, posy, posz, 1.0, 0.0, 0.0);
+
+        // my_scene.perspective(.15, 1.0, 10.0, 200.0);
+        // my_scene.LookAt(0.0, 100.0, 0.0, posx, posy, posz, 1.0, 0.0, 0.0);
 
         my_scene.render();              
         glfwSwapBuffers(window);

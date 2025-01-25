@@ -44,12 +44,17 @@ class scene{
       void LookAt(float eyex,float eyey,float eyez,
                   float centerx,float centery,float centerz,
                   float upx,float upy,float upz);
+      void LookAt(glm::mat4 view_look);
       void Model(glm::mat4 model_matrix);
       void set_light(int light_number, LightProperties my_light);
       void push_back_object(object *new_object);
       void push_back_objects(vector<object*> new_objects);
       void set_shadow_light_0(float fovy, float zNear, float zFar,float light_target_x,float light_target_y,float light_target_z);
       void set_shadow_on(bool Shadow_on){shadow_on = Shadow_on;};
+      glm::mat4 get_view_shadow(){return ViewShadow;};
+      void set_shadow_LookAt(float eyex,float eyey,float eyez,
+                             float centerx,float centery,float centerz,
+                             float upx,float upy,float upz);
     private:
       int Width,Height;
       void renderShadow();
@@ -363,6 +368,10 @@ void scene::LookAt(float eyex,float eyey,float eyez,
 
 }
 
+void scene::LookAt(glm::mat4 view_look) {
+    View = view_look;
+}
+
 void scene::perspective(float fovy, float aspect, float zNear, float zFar){
   Projection_matrix = glm::perspective(fovy,aspect, zNear, zFar);
 }
@@ -401,6 +410,14 @@ void scene::set_shadow_light_0(float fovy, float zNear, float zFar,float light_t
        glm::vec3(shadow_target[0],shadow_target[1],shadow_target[2]),
        glm::vec3(1.0,0.0,0.0));
       
+}
+
+void scene::set_shadow_LookAt(float eyex,float eyey,float eyez, float centerx,float centery,float centerz, float upx,float upy,float upz) {
+    ViewShadow = glm::lookAt(
+        glm::vec3(eyex, eyey, eyez),
+        glm::vec3(centerx, centery, centerz),
+        glm::vec3(upx, upy, upz)
+    );
 }
 
 
