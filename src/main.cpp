@@ -286,12 +286,12 @@ int main(void)
         plane[2]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
         rel_pos.push_back(glm::vec3(-2.47f, 0.67f, 0.f)); // R flap
         plane[3]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
-        rel_pos.push_back(glm::vec3(5.f, 0.75f, -0.6f)); // L turb
+        rel_pos.push_back(glm::vec3(5.f, 0.75f, 0.6f)); // L turb
         plane[4]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
-        rel_pos.push_back(glm::vec3(-5.f, 0.75f, -0.6f)); // R turb
+        rel_pos.push_back(glm::vec3(-5.f, 0.75f, 0.6f)); // R turb
         plane[5]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
         rel_pos.push_back(glm::vec3(-0.15f, 1.15f, 0.f)); // L hex
-        rel_pos.push_back(glm::vec3(-0.15f, 1.15f, 0.f)); // R hex
+        rel_pos.push_back(glm::vec3(0.15f, 1.15f, 0.f)); // R hex
         rel_pos.push_back(glm::vec3(0.02f, 1.12f, -3.5f)); // flap V
         plane[8]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
     }
