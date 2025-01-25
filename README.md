@@ -1,4 +1,4 @@
-# INF390 Computção Gráfica
+# INF390 Computação Gráfica
 Trabalho da disciplina INF390
 
 Setas - Para mover o avião
