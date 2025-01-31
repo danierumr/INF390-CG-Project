@@ -280,7 +280,7 @@ int main(void)
     } else {
         rel_pos.push_back(glm::vec3(0.f, 0.f, 0.f)); // Body
         plane[0]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
-        rel_pos.push_back(glm::vec3(0.f, 0.35f, -5.15f)); // Back flap
+        rel_pos.push_back(glm::vec3(0.f, 0.35f, -3.f)); // Back flap
         plane[1]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
         rel_pos.push_back(glm::vec3(2.47f, 0.67f, 0.f)); // L flap
         plane[2]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
@@ -383,6 +383,7 @@ int main(void)
 
         /* Flaps */
         for (int i = 1; i < 4; i++) {
+            if(i == 1) cout << rel_pos[i].x << " " << rel_pos[i].y << " " << rel_pos[i].z << endl;
             glm::mat4 flap_to_origin = glm::translate(glm::mat4(1.f), -rel_pos[i]);
             glm::mat4 flap_rotation = glm::rotate(glm::mat4(1.f), glm::radians(flap_h * 45.f), glm::vec3(1.f, 0.f, 0.f));
             glm::mat4 flap_to_pos = glm::translate(glm::mat4(1.f), rel_pos[i]);
