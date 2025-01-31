@@ -280,7 +280,7 @@ int main(void)
     } else {
         rel_pos.push_back(glm::vec3(0.f, 0.f, 0.f)); // Body
         plane[0]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
-        rel_pos.push_back(glm::vec3(0.f, 0.35f, -3.f)); // Back flap
+        rel_pos.push_back(glm::vec3(0.f, 0.35f, -3.15f)); // Back flap
         plane[1]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
         rel_pos.push_back(glm::vec3(2.47f, 0.67f, 0.f)); // L flap
         plane[2]->load_texture2D_simple_bmp("../models/complex_plane/body.bmp", 138, 256, 256);
