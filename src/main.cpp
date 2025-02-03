@@ -312,7 +312,7 @@ int main(void)
     object* tree = read_obj_file("../models/tree.obj");
     tree->load_texture2D_simple_bmp("../models/tree.bmp", 138, 256, 256);
     tree->set_texture_combiner(2);
-    tree->Model(glm::translate(glm::mat4(1.f), glm::vec3(0.f, -2.2f, 0.f)));
+    tree->Model(glm::translate(glm::mat4(1.f), glm::vec3(0.f, -2.2f, 50.f)));
 
     my_scene.push_back_object(tree);
 
@@ -445,14 +445,14 @@ int main(void)
         // If landing or taking off
         if(landing_takeoff) {
             if(!on_land) {
-                posy -= 0.002;
+                posy -= 0.007;
                 if (posy <= floor_height) {
                     landing_takeoff = false;
                     on_land = true;
                 }
             } else {
                 float target_height = 7.f;
-                posy += 0.002;
+                posy += 0.007;
                 if(posy >= target_height) {
                     landing_takeoff = false;
                     on_land = false;
@@ -465,7 +465,7 @@ int main(void)
         }
         
         // Calculate delay camera
-        float lag_speed = 0.001;
+        float lag_speed = 0.002;
         target_cam_pos  += glm::vec4(posx, posy, posz, 0.0f);
         current_cam_pos = glm::mix(current_cam_pos, target_cam_pos, lag_speed);
         current_cam_up = glm::mix(current_cam_up, target_cam_up, lag_speed);
